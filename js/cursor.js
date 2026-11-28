@@ -38,6 +38,7 @@ export function initCursor({ onHover } = {}) {
     const el = e.target.closest("a, button, [data-cursor]");
     if (el === current) return;
     current = el;
+    root.classList.toggle("is-quiet", Boolean(el?.matches("[data-lang]")));
     if (el) {
       label.textContent = el.dataset.cursor || "";
       root.classList.add("is-hover");
