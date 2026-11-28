@@ -1,0 +1,26 @@
+Third-party material
+====================
+
+1. assets/orionduck.glb
+   Derived from Open Duck Mini v2 by its authors.
+   Source: https://github.com/apirrone/Open_Duck_Mini (v2 branch)
+   License: Apache License 2.0, see licenses/Apache-2.0.txt
+   This file has been modified (2026-11-28): the parts were assembled in a
+   standing pose, OrionDuck and CASPER lettering and the ORION logo were added,
+   the parts were merged, partly simplified, rescaled and converted to GLB.
+   Not affiliated with or endorsed by the Open Duck Mini authors.
+   The LICENSE file of this repository does not apply to this model.
+
+2. Simplex noise in js/glsl.js
+   Copyright (C) 2011 by Ashima Arts
+   Copyright (C) 2011-2016 by Stefan Gustavson
+   License: MIT, see licenses/webgl-noise-MIT.txt
+
+3. Libraries and fonts loaded from a CDN, not stored in this repository
+   three.js 0.170.0, MIT, https://threejs.org
+   Lenis 1.1.13, MIT, https://github.com/darkroomengineering/lenis
+   GSAP 3.12.5, GSAP standard license, https://gsap.com/standard-license
+   Anybody, Geist and Geist Mono, SIL Open Font License 1.1, via Google Fonts
+
+4. assets/ataturk-imza.png
+   Signature of Mustafa Kemal Ataturk. No rights are claimed over it here.

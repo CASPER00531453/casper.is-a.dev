@@ -11,3 +11,7 @@ python -m http.server 5173
 ```
 
 Then open http://localhost:5173.
+
+## License
+
+The site itself is all rights reserved, see [LICENSE](LICENSE). Third-party parts keep their own licenses, see [NOTICE](NOTICE).
