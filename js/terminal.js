@@ -59,12 +59,12 @@ export function initTerminal({ config, scrollTo, summon }) {
       tr: "yardım", d: ["Show this list", "Bu listeyi gösterir"],
       run: () => print(L("Commands:\n", "Komutlar:\n") + listed().map((k) => `  ${shown(k).padEnd(12)} ${L(...COMMANDS[k].d)}`).join("\n")),
     },
-    whoami: { tr: "kimim", d: ["Who I am", "Ben kimim"], run: () => print(L("Burak. Online I go by Casper. I write code, design interfaces and build robots.", "Burak. İnternette adım Casper. Kod yazıyor, arayüz tasarlıyor, robot yapıyorum.")) },
+    whoami: { tr: "kimim", d: ["Who I am", "Ben kimim"], run: () => print(L("Burak. Online I go by Casper. I spend my time on code, interfaces and robots.", "Burak. İnternette adım Casper. Kod, arayüz ve robotlarla uğraşıyorum.")) },
     about: {
       tr: "hakkımda", d: ["The longer version", "Biraz daha uzunu"],
       run: () => print(L(
-        "I'm Burak. I build interfaces and interactions for the web, and I work on Casper Technology: Orion, OrionDuck, OrionGlasses, Casper AI and UMAY. Almost everything you see here is drawn live in your browser.",
-        "Ben Burak. Web için arayüz ve etkileşim yapıyorum, Casper Technology üzerinde çalışıyorum: Orion, OrionDuck, OrionGlasses, Casper AI ve UMAY. Burada gördüklerinin neredeyse hepsi tarayıcında canlı çiziliyor.")),
+        "I'm Burak. I spend my time on web interfaces, and I work on Casper Technology: Orion, OrionDuck, OrionGlasses, Casper AI and UMAY. Almost everything you see here is drawn live in your browser.",
+        "Ben Burak. Web arayüzleriyle uğraşıyorum, Casper Technology üzerinde çalışıyorum: Orion, OrionDuck, OrionGlasses, Casper AI ve UMAY. Burada gördüklerinin neredeyse hepsi tarayıcında canlı çiziliyor.")),
     },
     projects: {
       tr: "projeler", d: ["What I work on", "Üzerinde çalıştıklarım"],
@@ -74,7 +74,7 @@ export function initTerminal({ config, scrollTo, summon }) {
         ["Casper AI", "desktop AI assistant", "masaüstü yapay zeka asistanı"], ["Casper Software", "web and software projects", "web ve yazılım projeleri"],
       ].map(([n, en, tr]) => `  ${n.padEnd(16)} ${L(en, tr)}`).join("\n")),
     },
-    manifesto: { d: ["Why I build", "Neden yapıyorum"], run: () => type(manifesto(), "t-out", 10) },
+    manifesto: { d: ["What drives me", "Beni ne sürüklüyor"], run: () => type(manifesto(), "t-out", 10) },
     lab: { tr: "laboratuvar", d: ["Go to the live 3D lab", "Canlı 3D laboratuvara git"], run: () => go(...PLACES.lab) },
     text: { tr: "yazı", d: ["Go to the ghost made of text", "Yazıdan yapılmış hayalete git"], run: () => go(...PLACES.text) },
     studio: { tr: "stüdyo", d: ["Go to Casper Technology", "Casper Technology'ye git"], run: () => go(...PLACES.studio) },
