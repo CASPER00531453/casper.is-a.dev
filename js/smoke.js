@@ -3,6 +3,7 @@ import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
 import { SIMPLEX, CURL, QUAD_VERT } from "./glsl.js";
 
 /* Duman hayalet + solucan deliği. Ana tuvalin arka planı. */
@@ -258,6 +259,16 @@ export function createSmoke(renderer, { mobile }) {
   bloom.setSize = (w, h) => bloomSize(Math.max(2, Math.round(w / 2)), Math.max(2, Math.round(h / 2)));
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
+  // tam siyah zemin: parıltının gri sisi siyaha çekilir, parlak noktalar ve çizgiler kalır
+  composer.addPass(new ShaderPass({
+    uniforms: { tDiffuse: { value: null } },
+    vertexShader: QUAD_VERT,
+    fragmentShader: `uniform sampler2D tDiffuse; varying vec2 vUv;
+      void main() {
+        vec3 c = texture2D(tDiffuse, vUv).rgb;
+        gl_FragColor = vec4(clamp((c - 0.2) * 1.6, 0.0, 1.0), 1.0);
+      }`,
+  }));
 
   const view = { hw: 1, hh: 1 };
   const measure = () => {

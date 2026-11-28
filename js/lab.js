@@ -151,7 +151,6 @@ function raymarch() {
           col = mix(ghostCol, floorCol, floorHit);
           col *= exp(-t * 0.12);
         }
-        col += vec3(0.04) * (1.0 - length(uv) * 0.5);
         col = pow(col, vec3(0.9));
         gl_FragColor = vec4(col, 1.0);
       }
