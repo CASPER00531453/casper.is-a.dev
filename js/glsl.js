@@ -51,21 +51,15 @@ float snoise(vec3 v) {
 `;
 
 export const CURL = /* glsl */ `
-vec3 noiseVec(vec3 x) {
-  return vec3(snoise(x),
-              snoise(vec3(x.y - 19.1, x.z + 33.4, x.x + 47.2)),
-              snoise(vec3(x.z + 74.2, x.x - 124.5, x.y + 99.4)));
-}
+vec3 abc(vec3 q) { return vec3(sin(q.z) + cos(q.y), sin(q.x) + cos(q.z), sin(q.y) + cos(q.x)); }
+// iç içe üç akış: dumanı gürültü kadar dolaştırır, çok daha ucuza
 vec3 curl(vec3 p) {
-  const float e = 0.1;
-  vec3 dx = vec3(e, 0.0, 0.0), dy = vec3(0.0, e, 0.0), dz = vec3(0.0, 0.0, e);
-  vec3 x0 = noiseVec(p - dx), x1 = noiseVec(p + dx);
-  vec3 y0 = noiseVec(p - dy), y1 = noiseVec(p + dy);
-  vec3 z0 = noiseVec(p - dz), z1 = noiseVec(p + dz);
-  vec3 c = vec3(y1.z - y0.z - z1.y + z0.y,
-                z1.x - z0.x - x1.z + x0.z,
-                x1.y - x0.y - y1.x + y0.x);
-  return normalize(c + 1e-5);
+  vec3 q = p * 2.5;
+  vec3 a = abc(q);
+  q = q * 1.75 + a * 0.75 + 1.3;
+  vec3 b = abc(q);
+  q = q * 1.9 + b * 0.6 + 4.1;
+  return normalize(a + b * 0.75 + abc(q) * 0.5 + 1e-4);
 }
 `;
 

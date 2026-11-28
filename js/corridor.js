@@ -16,21 +16,31 @@ export function createCorridor() {
   scene.fog = new THREE.Fog(0x000000, 6, 34);
   const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.05, 80);
   const fade = { value: 1 };
-  const W = 6, H = 4, LEN = 60, CELL = 1, GAP = 7, FIRST = -6;
+  const W = 6, H = 4, LEN = 60, GAP = 7, FIRST = -6;
 
-  /* ---- ızgara: zemin, tavan, iki duvar ---- */
-  const lineMat = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.32 });
-  const pts = [];
-  const add = (a, b) => pts.push(...a, ...b);
-  for (let z = 0; z >= -LEN; z -= CELL) {
-    add([-W / 2, 0, z], [W / 2, 0, z]); add([-W / 2, H, z], [W / 2, H, z]);
-    add([-W / 2, 0, z], [-W / 2, H, z]); add([W / 2, 0, z], [W / 2, H, z]);
-  }
-  for (let x = -W / 2; x <= W / 2; x += CELL) { add([x, 0, 0], [x, 0, -LEN]); add([x, H, 0], [x, H, -LEN]); }
-  for (let y = 0; y <= H; y += CELL) { add([-W / 2, y, 0], [-W / 2, y, -LEN]); add([W / 2, y, 0], [W / 2, y, -LEN]); }
-  const grid = new THREE.BufferGeometry();
-  grid.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
-  scene.add(new THREE.LineSegments(grid, lineMat));
+  /* ---- ızgara: düzlemlere çizilen, her mesafede pürüzsüz çizgiler ---- */
+  const gridMat = new THREE.ShaderMaterial({
+    uniforms: { uFade: fade }, transparent: true, depthWrite: false, side: THREE.DoubleSide,
+    vertexShader: `varying vec2 vG; varying float vD;
+      void main(){ vG = position.xy; vec4 mv = modelViewMatrix * vec4(position, 1.0); vD = -mv.z; gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `uniform float uFade; varying vec2 vG; varying float vD;
+      void main(){
+        vec2 w = fwidth(vG);
+        vec2 d = abs(fract(vG - 0.5) - 0.5);
+        vec2 l = (1.0 - smoothstep(w * 0.4, w * 1.3, d)) * (1.0 - smoothstep(0.25, 0.7, w));
+        float a = max(l.x, l.y) * 0.18 * (1.0 - smoothstep(6.0, 34.0, vD)) * uFade;
+        if (a < 0.004) discard;
+        gl_FragColor = vec4(vec3(1.0), a);
+      }`,
+  });
+  const wall = (w, rx, ry, x, y) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, LEN), gridMat);
+    const g = new THREE.Group();
+    m.rotation.x = -Math.PI / 2; g.add(m);
+    g.rotation.z = ry; g.position.set(x, y, -LEN / 2 + rx); scene.add(g);
+  };
+  wall(W, 0, 0, 0, 0); wall(W, 0, 0, 0, H);
+  wall(H, 0, Math.PI / 2, -W / 2, H / 2); wall(H, 0, Math.PI / 2, W / 2, H / 2);
 
   /* ---- CRT ekranları ---- */
   const screenMat = (title, sub) => {
@@ -62,14 +72,25 @@ export function createCorridor() {
         }`,
     });
   };
-  const frameMat = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true });
+  // çerçeve kenarları ince çubuk: tek piksellik çizgi gibi kesik görünmez
+  const frameMat = new THREE.MeshBasicMaterial({ color: 0x9a9a9a, transparent: true });
+  const bars = (w, h, d, t) => {
+    const g = new THREE.Group();
+    const bar = (x, y, z, sx, sy, sz) => { const m = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), frameMat); m.position.set(x, y, z); g.add(m); };
+    for (const a of [-1, 1]) for (const b of [-1, 1]) {
+      bar(0, a * h / 2, b * d / 2, w + t, t, t);
+      bar(a * w / 2, 0, b * d / 2, t, h + t, t);
+      bar(a * w / 2, b * h / 2, 0, t, t, d);
+    }
+    return g;
+  };
   const screens = PROJECTS.map(([t, s], i) => {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.5), screenMat(t, s));
     const side = i % 2 ? 1 : -1;
     m.position.set(side * (W / 2 - 0.02), 2.0, FIRST - i * GAP);
     m.rotation.y = -side * Math.PI / 2;
     scene.add(m);
-    const fr = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(2.4, 1.7, 0.2)), frameMat);
+    const fr = bars(2.4, 1.7, 0.2, 0.018);
     fr.position.copy(m.position); fr.rotation.copy(m.rotation); scene.add(fr);
     return m;
   });
@@ -126,7 +147,6 @@ export function createCorridor() {
       // kapı aralanırken ince bir ışık yarığı genişler ve hafifçe yanık kalır
       glow.scale.x = 0.015 + open * 0.985;
       glow.material.opacity = (Math.sin(open * Math.PI) * 0.22 + open * 0.07) * f;
-      lineMat.opacity = 0.32 * f;
       frameMat.opacity = edgeMat.opacity = doorMat.opacity = f;
       return Math.min(PROJECTS.length, 1 + Math.floor(walk * PROJECTS.length));
     },

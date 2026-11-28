@@ -248,14 +248,14 @@ export function createSmoke(renderer, { mobile }) {
   scene.add(tunnel);
 
   /* ---------- Bloom ---------- */
-  // MSAA: ince koridor çizgileri kırılmasın, parıltı kesik kesik görünmesin
-  const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: mobile ? 0 : 4 }));
-  composer.setPixelRatio(renderer.getPixelRatio());
-  composer.setSize(innerWidth, innerHeight);
+  const composer = new EffectComposer(renderer);
   const smokePass = new RenderPass(scene, camera);
   composer.addPass(smokePass);
   let corridorPass = null, corridorAmt = 0;
   const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.42, 0.45, 0.04);
+  // parıltı zaten bulanık: çeyrek çözünürlükte hesaplamak gözle ayırt edilmiyor
+  const bloomSize = bloom.setSize.bind(bloom);
+  bloom.setSize = (w, h) => bloomSize(Math.max(2, Math.round(w / 2)), Math.max(2, Math.round(h / 2)));
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
 
@@ -328,6 +328,12 @@ export function createSmoke(renderer, { mobile }) {
       smokePass.clearDepth = corridorPass.enabled;
     },
     render() { composer.render(); },
+    // kalite: q 1 = tam; düştükçe daha az nokta ve daha düşük çözünürlük
+    setQuality(q) {
+      geo.setDrawRange(0, Math.round(COUNT * (0.45 + 0.55 * q)));
+      uniforms.uPR.value = renderer.getPixelRatio();
+      composer.setPixelRatio(renderer.getPixelRatio());
+    },
     resize() {
       camera.aspect = innerWidth / innerHeight;
       camera.updateProjectionMatrix();

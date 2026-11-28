@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 import { SIMPLEX, QUAD_VERT } from "./glsl.js";
 
 /* Laboratuvar: her kart kendi 3D sahnesine sahip.
@@ -16,7 +17,12 @@ function chrome() {
   const scene = new THREE.Scene();
   const camera = persp(35, 5.2);
   const u = { uTime: { value: 0 }, uHover: { value: 0 }, uPointer: { value: new THREE.Vector2() } };
-  const mesh = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 64), new THREE.ShaderMaterial({
+  // köşeler birleştirildi: 250 binden yaklaşık 20 bine
+  const ico = new THREE.IcosahedronGeometry(1, 44);
+  ico.deleteAttribute("uv"); ico.deleteAttribute("normal");
+  const ball = mergeVertices(ico, 1e-4);
+  ball.setAttribute("normal", ball.attributes.position);
+  const mesh = new THREE.Mesh(ball, new THREE.ShaderMaterial({
     uniforms: u,
     vertexShader: /* glsl */ `
       uniform float uTime, uHover; uniform vec2 uPointer;
@@ -99,11 +105,13 @@ function raymarch() {
         return d;
       }
       float map(vec3 p) {
+        float fl0 = p.y + 1.1;
+        float far = length(p - vec3(0.0, -0.1, 0.0)) - 1.25; // hayaletten uzaktayken ucuz sınır
+        if (far > 0.25) return min(far, fl0);
         p.xz *= rot(uTime * 0.35 + uPointer.x * 1.2);
         p.yz *= rot(-uPointer.y * 0.4);
         float g = ghost(p);
-        float fl = p.y + 1.1;
-        return min(g, fl);
+        return min(g, fl0);
       }
       vec3 calcN(vec3 p) {
         vec2 e = vec2(0.002, 0.0);
@@ -111,10 +119,10 @@ function raymarch() {
       }
       float shadow(vec3 ro, vec3 rd) {
         float res = 1.0, t = 0.02;
-        for (int i = 0; i < 32; i++) {
+        for (int i = 0; i < 14; i++) {
           float h = map(ro + rd * t);
           res = min(res, 10.0 * h / t);
-          t += clamp(h, 0.02, 0.2);
+          t += clamp(h, 0.05, 0.3);
           if (res < 0.01 || t > 4.0) break;
         }
         return clamp(res, 0.0, 1.0);
@@ -124,10 +132,10 @@ function raymarch() {
         vec3 ro = vec3(0.0, 0.15, 3.3);
         vec3 rd = normalize(vec3(uv, -2.1));
         float t = 0.0; bool hit = false;
-        for (int i = 0; i < 96; i++) {
+        for (int i = 0; i < 60; i++) {
           float d = map(ro + rd * t);
-          if (d < 0.001) { hit = true; break; }
-          t += d * 0.8;
+          if (d < 0.002 * (1.0 + t * 0.3)) { hit = true; break; }
+          t += d * 0.9;
           if (t > 8.0) break;
         }
         vec3 col = vec3(0.0);
@@ -167,7 +175,7 @@ function cloth() {
   camera.position.set(0.6, 0.2, 5.2);
   camera.lookAt(0, 0, 0);
   const u = { uTime: { value: 0 }, uPointer: { value: new THREE.Vector2() }, uHover: { value: 0 } };
-  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 3, 90, 120), new THREE.ShaderMaterial({
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 3, 60, 80), new THREE.ShaderMaterial({
     uniforms: u,
     side: THREE.DoubleSide,
     vertexShader: /* glsl */ `
@@ -247,7 +255,7 @@ function glass() {
       }
     `,
   });
-  const knot = new THREE.Mesh(new THREE.TorusKnotGeometry(0.72, 0.26, 260, 40, 2, 5), mat);
+  const knot = new THREE.Mesh(new THREE.TorusKnotGeometry(0.72, 0.26, 200, 24, 2, 5), mat);
   scene.add(knot);
   const inner = new THREE.Mesh(new THREE.IcosahedronGeometry(0.32, 3), mat);
   scene.add(inner);
@@ -268,7 +276,7 @@ function vortex() {
   const camera = persp(40, 5);
   camera.position.set(0, 3.6, 2.4);
   camera.lookAt(0, -0.2, 0);
-  const N = 20000;
+  const N = 12000;
   const pos = new Float32Array(N * 3), rnd = new Float32Array(N);
   for (let i = 0; i < N; i++) { rnd[i] = Math.random(); pos[i * 3] = Math.random(); pos[i * 3 + 1] = Math.random(); pos[i * 3 + 2] = Math.random(); }
   const g = new THREE.BufferGeometry();
@@ -474,6 +482,15 @@ export function createLab(renderer) {
   });
 
   let anyVisible = false;
+  let low = null;
+  const copyMat = new THREE.ShaderMaterial({
+    uniforms: { uTex: { value: null } }, depthTest: false, depthWrite: false, vertexShader: QUAD_VERT,
+    fragmentShader: `uniform sampler2D uTex; varying vec2 vUv; void main(){ gl_FragColor = vec4(texture2D(uTex, vUv).rgb, 1.0); }`,
+  });
+  const copyScene = new THREE.Scene(), copyCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  const copyQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), copyMat);
+  copyQuad.frustumCulled = false;
+  copyScene.add(copyQuad);
   return {
     render(t, dt) {
       anyVisible = false;
@@ -493,11 +510,24 @@ export function createLab(renderer) {
         if (!e.inst.fixedCamera) { e.inst.camera.aspect = aspect; e.inst.camera.updateProjectionMatrix(); }
         e.inst.update(t, s, aspect, pr);
         const y = H - r.bottom;
+        let drawScene = e.inst.scene, drawCam = e.inst.camera;
+        if (e.inst.fixedCamera) {
+          const w = Math.max(2, Math.round(r.width * 0.6)), h = Math.max(2, Math.round(r.height * 0.6));
+          if (!low) low = new THREE.WebGLRenderTarget(w, h, { depthBuffer: false });
+          if (low.width !== w || low.height !== h) low.setSize(w, h);
+          renderer.setScissorTest(false);
+          renderer.setRenderTarget(low);
+          renderer.render(drawScene, drawCam);
+          renderer.setRenderTarget(null);
+          renderer.setScissorTest(true);
+          copyMat.uniforms.uTex.value = low.texture;
+          drawScene = copyScene; drawCam = copyCam;
+        }
         renderer.setViewport(r.left, y, r.width, r.height);
         renderer.setScissor(r.left, y, r.width, r.height);
         renderer.setClearColor(0x000000, 1);
         renderer.clear();
-        renderer.render(e.inst.scene, e.inst.camera);
+        renderer.render(drawScene, drawCam);
       }
       renderer.setScissorTest(false);
       renderer.setViewport(0, 0, innerWidth, innerHeight);

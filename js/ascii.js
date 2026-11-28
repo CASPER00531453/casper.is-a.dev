@@ -59,7 +59,7 @@ export function createAscii(renderer, pre) {
   let cols = 0, rows = 0, rt = null, buf = null;
   const resize = () => {
     const mobile = innerWidth < 700;
-    cols = mobile ? 72 : Math.min(190, Math.floor(innerWidth / 8.5));
+    cols = mobile ? 72 : Math.min(150, Math.floor(innerWidth / 9.5));
     const fontPx = innerWidth / (cols * 0.6);
     rows = Math.floor(innerHeight / fontPx);
     pre.style.setProperty("--ascii-size", fontPx.toFixed(2) + "px");
@@ -73,12 +73,14 @@ export function createAscii(renderer, pre) {
   };
   resize();
 
-  let px = 0, py = 0;
+  let px = 0, py = 0, lastDraw = 0;
   return {
     resize,
     render(t, mx, my) {
-      px += (mx - px) * 0.06;
-      py += (my - py) * 0.06;
+      if (t - lastDraw < 1 / 31) return; // yazıya saniyede 30 kare yetiyor
+      lastDraw = t;
+      px += (mx - px) * 0.12;
+      py += (my - py) * 0.12;
       u.uTime.value = t;
       u.uLight.value.set(-0.6 + px * 1.4, 0.6 + py * 0.8, 0.8);
       ghost.rotation.y = t * 0.35 + px * 1.2;

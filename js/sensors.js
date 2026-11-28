@@ -82,6 +82,7 @@ export function initSensors({ getSpectrum, githubUser }) {
       for (let i = 0; i < heat.length; i++) heat[i] *= 0.9995;
       if (!visible) return;
       frame++;
+      if (frame % 2) return; // çizim yarı hızda
 
       /* ısı haritası */
       if (ctxs.heat) {

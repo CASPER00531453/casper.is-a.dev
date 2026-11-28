@@ -101,11 +101,10 @@ const readTarget = () => {
   if (offs[0] > 0) a = b = 0;
   else if (offs[offs.length - 1] <= 0) a = b = keyed.length - 1;
   else for (let i = 0; i < offs.length - 1; i++) {
-    if (offs[i] <= 0 && offs[i + 1] > 0) { a = i; b = i + 1; s = THREE.MathUtils.smoothstep(-offs[i] / (offs[i + 1] - offs[i]), 0.12, 0.88); break; }
+    // bölüm boyunca şekil sabit; geçiş sadece sıradaki bölüm ekrana girerken
+    if (offs[i] <= 0 && offs[i + 1] > 0) { a = i; b = i + 1; s = THREE.MathUtils.smoothstep(1 - offs[b] / innerHeight, 0.05, 0.95); break; }
   }
   if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) { a = b = keyed.length - 1; }
-  // koridorda toz gizli kalır; final ancak koridorun son ekranında devreye girer
-  if (keyed[a].dataset.key === "tunnel" && b !== a) s = THREE.MathUtils.smoothstep(1 - offs[b] / innerHeight, 0, 1);
   const A = KEYS[keyed[a].dataset.key], B = KEYS[keyed[b].dataset.key];
   for (const k in target) target[k] = A[k] + (B[k] - A[k]) * s;
 };
@@ -123,10 +122,26 @@ const seen = { ascii: false };
 new IntersectionObserver(([en]) => (seen.ascii = en.isIntersecting)).observe($(".ascii"));
 const tunnelEl = $(".tunnel"), depthEl = $("[data-depth]");
 
+/* ---------- Otomatik kalite: kare süresi uzarsa çözünürlüğü ve nokta sayısını düşürür ---------- */
+const BASE_PR = renderer ? renderer.getPixelRatio() : 1;
+const LEVELS = [1, 0.8, 0.65, 0.5];
+let level = 0, slow = 0, seenFrames = 0;
+const governor = (ms) => {
+  if (!renderer || document.hidden || ms > 250 || ++seenFrames < 90) return; // ilk saniyeler sayılmaz
+  slow += (ms - slow) * 0.04;
+  if (slow > 21 && level < LEVELS.length - 1) {
+    level++; slow = 14; seenFrames = 30;
+    renderer.setPixelRatio(BASE_PR * LEVELS[level]);
+    renderer.setSize(innerWidth, innerHeight, false);
+    smoke.setQuality(LEVELS[level]);
+  }
+};
+
 /* ---------- Ana döngü ---------- */
 let last = performance.now();
 gsap.ticker.add(() => {
   const now = performance.now();
+  governor(now - last);
   const dt = Math.min((now - last) / 1000, 0.05);
   last = now;
   const t = now / 1000;
@@ -179,7 +194,7 @@ const split = $("[data-split]");
 split.innerHTML = split.textContent.trim().split(/\s+/).map((w) => `<span class="w">${w}</span>`).join(" ");
 if (!reduced) {
   gsap.to($$(".w", split), {
-    opacity: 1, filter: "blur(0px)", y: 0, stagger: 0.1, ease: "none",
+    opacity: 1, y: 0, stagger: 0.1, ease: "none",
     scrollTrigger: { trigger: ".manifesto", start: "top top", end: "bottom bottom", scrub: 0.8 },
   });
 }
@@ -235,6 +250,8 @@ if (!reduced && !isTouch) {
     const mean = raw.reduce((x, y) => x + y, 0) / raw.length;
     letters.forEach((el, i) => {
       const k = raw[i] / mean;
+      const tw = gsap.utils.clamp(50, 150, 70 * k), tg = gsap.utils.clamp(300, 900, 520 + 300 * (k - 0.6));
+      if (Math.abs(tw - lt[i].wd) < 0.1 && Math.abs(tg - lt[i].wg) < 0.6) return; // değişmeyen harfe dokunma
       lt[i].wd += (gsap.utils.clamp(50, 150, 70 * k) - lt[i].wd) * 0.1;
       lt[i].wg += (gsap.utils.clamp(300, 900, 520 + 300 * (k - 0.6)) - lt[i].wg) * 0.1;
       el.style.fontVariationSettings = `"wdth" ${lt[i].wd.toFixed(1)}, "wght" ${lt[i].wg.toFixed(0)}`;
@@ -330,6 +347,7 @@ if (renderer) corridor = createCorridor();
 document.body.classList.remove("is-loading");
 lenis.start();
 ScrollTrigger.refresh();
+lenis.resize(); // yatay bölüm sayfayı uzattı, kaydırma sınırı güncellensin
 
 const intro = gsap.timeline();
 intro
