@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Casper</title>
+  <meta name="description" content="Casper. Code, design and everything in between." />
+  <meta name="theme-color" content="#000000" />
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/icons/casper-icon-16.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/casper-icon-32.png" />
+  <link rel="icon" type="image/png" sizes="48x48" href="assets/icons/casper-icon-48.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/casper-icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/casper-icon-180.png" />
+  <link rel="manifest" href="site.webmanifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+        "gsap": "https://cdn.jsdelivr.net/npm/gsap@3.12.5/index.js",
+        "gsap/ScrollTrigger": "https://cdn.jsdelivr.net/npm/gsap@3.12.5/ScrollTrigger.js",
+        "lenis": "https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.mjs"
+      }
+    }
+  </script>
+</head>
+<body class="is-loading">
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- Loader -->
+  <div class="loader" aria-hidden="true">
+    <div class="loader__count"><span data-count>000</span></div>
+    <div class="loader__bar"><i></i></div>
+    <p class="loader__note">Summoning the ghost</p>
+  </div>
+
+  <!-- Cursor -->
+  <div class="cursor" aria-hidden="true"><div class="cursor__ring"><span class="cursor__label"></span></div><div class="cursor__dot"></div></div>
+
+  <header class="nav">
+    <a class="nav__logo" href="#top">Casper</a>
+    <nav class="nav__links" aria-label="Sections">
+      <a href="#terminal">Terminal</a>
+      <a href="#lab">Lab</a>
+      <a href="#ascii">In text</a>
+      <a href="#studio">Casper Technology</a>
+      <a href="#sensors">Sensors</a>
+    </nav>
+  </header>
+
+  <div class="progress" aria-hidden="true"><i></i></div>
+
+  <main id="top">
+    <!-- 1. HERO -->
+    <section class="hero" data-key="hero">
+      <div class="hero__corner hero__corner--tl mono">
+        <p>Local time <span data-clock>--:--:--</span></p>
+      </div>
+      <div class="hero__corner hero__corner--tr mono">
+        <p>Code and design</p>
+        <p>2026 edition</p>
+      </div>
+      <div class="hero__spacer" aria-hidden="true"></div>
+      <h1 class="wordmark" aria-label="Casper">
+        <span>C</span><span>A</span><span>S</span><span>P</span><span>E</span><span>R</span>
+      </h1>
+      <div class="hero__meta">
+        <p class="hero__lede">I write code and design interfaces. Scroll down and see the rest for yourself.</p>
+        <p class="hero__cue mono"><span class="hero__cue-line" aria-hidden="true"></span>Scroll</p>
+      </div>
+    </section>
+
+    <!-- 2. MANIFESTO -->
+    <section class="manifesto" data-key="manifesto">
+      <div class="manifesto__pin">
+        <p class="manifesto__text" data-split>From code to circuits to printed plastic, I build things end to end. Most of the work is invisible. That's how I like it.</p>
+      </div>
+    </section>
+
+    <!-- 3. TERMINAL -->
+    <section class="terminal-sec" id="terminal" data-key="terminal">
+      <div class="sec-head">
+        <h2 class="sec-title">Terminal</h2>
+        <p class="sec-sub">A real console. Type <code>help</code> and press Enter.</p>
+      </div>
+      <div class="term">
+        <div class="term__bar">
+          <span class="term__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="term__title mono">casper@ghost: ~</span>
+          <span class="term__status mono"><i class="live-dot"></i> online</span>
+        </div>
+        <div class="term__body" data-term-body role="log" aria-live="polite"></div>
+        <label class="term__input mono">
+          <span class="term__prompt">casper@ghost:~$</span>
+          <input data-term-input type="text" autocomplete="off" spellcheck="false" aria-label="Terminal command" />
+        </label>
+      </div>
+    </section>
+
+    <!-- 4. LAB -->
+    <section class="lab" id="lab" data-key="lab">
+      <div class="lab__pin">
+        <div class="sec-head lab__head">
+          <h2 class="sec-title">Lab</h2>
+          <p class="sec-sub">Two things I build and five experiments, all rendered live in your browser right now.</p>
+        </div>
+        <div class="lab__track" data-lab-track>
+          <article class="exp" data-exp="duck">
+            <div class="exp__view" data-view></div>
+            <footer class="exp__cap"><span class="mono">01</span><h3>OrionDuck</h3><p>My walking robot duck. This is its real assembled CAD model.</p></footer>
+          </article>
+          <article class="exp" data-exp="glasses">
+            <div class="exp__view" data-view></div>
+            <footer class="exp__cap"><span class="mono">02</span><h3>OrionGlasses</h3><p>Smart glasses that carry Orion on your face. Camera in one arm, battery in the other.</p></footer>
+          </article>
+          <article class="exp" data-exp="chrome">
+            <div class="exp__view" data-view></div>
+            <footer class="exp__cap"><span class="mono">03</span><h3>Liquid chrome</h3><p>A reflective drop, reshaped by noise.</p></footer>
+          </article>
+          <article class="exp" data-exp="raymarch">
+            <div class="exp__view" data-view></div>
+            <footer class="exp__cap"><span class="mono">04</span><h3>Ray marching</h3><p>Not a single polygon. The ghost is drawn entirely with math.</p></footer>
+          </article>
+          <article class="exp" data-exp="cloth">
+            <div class="exp__view" data-view></div>
+            <footer class="exp__cap"><span class="mono">05</span><h3>Sheet</h3><p>Fabric rippling in the wind, carrying light in its folds.</p></footer>
+          </article>
+          <article class="exp" data-exp="glass">
+            <div class="exp__view" data-view></div>
+            <footer class="exp__cap"><span class="mono">06</span><h3>Ghost glass</h3><p>A hollow knot that glows along its edges.</p></footer>
+          </article>
+          <article class="exp" data-exp="vortex">
+            <div class="exp__view" data-view></div>
+            <footer class="exp__cap"><span class="mono">07</span><h3>Vortex</h3><p>Twenty thousand particles pulled toward the center.</p></footer>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. ASCII -->
+    <section class="ascii" id="ascii" data-key="ascii">
+      <div class="ascii__pin">
+        <pre class="ascii__out" data-ascii aria-hidden="true"></pre>
+        <div class="ascii__cap">
+          <h2 class="sec-title">Casper,<br />in text.</h2>
+          <p class="sec-sub">I'm Burak. Online I go by Casper, the ghost in the machine. Here that ghost is rebuilt from plain characters, sixty times a second. Move your mouse to move the light.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. CASPER TECHNOLOGY -->
+    <section class="studio" id="studio" data-key="studio">
+      <div class="studio__head">
+        <h2 class="studio__logo"><img src="assets/casper-technology.png" alt="Casper Technology" width="767" height="139" /></h2>
+        <p class="sec-sub">My compound startup. Several small products under one roof, built end to end, from the software down to the printed parts.</p>
+        <a class="studio__link" href="https://casper-technology.vercel.app" target="_blank" rel="noopener">Casper Technology website</a>
+      </div>
+
+      <h3 class="studio__group mono">The Orion family</h3>
+      <ol class="family">
+        <li class="fam">
+          <span class="fam__n mono">01</span>
+          <h4 class="fam__name">Orion</h4>
+          <p class="fam__lede">A voice assistant that speaks Turkish.</p>
+          <ul class="fam__specs mono">
+            <li>Runs your computer: Spotify, media keys, volume, windows, shortcuts, typing</li>
+            <li>Asks before risky actions like shutting down, and declines after 30 seconds of silence</li>
+            <li>Remembers what you tell it, and lets you delete those memories one by one</li>
+          </ul>
+        </li>
+        <li class="fam">
+          <span class="fam__n mono">02</span>
+          <h4 class="fam__name">OrionDuck</h4>
+          <p class="fam__lede">A small robot that walks and sees.</p>
+          <ul class="fam__specs mono">
+            <li>About 42 cm tall, walks on two legs</li>
+            <li>Learns to walk in simulation, in OrionOmniverse, with reinforcement learning</li>
+            <li>14 × Feetech STS3215 servos, Raspberry Pi Zero 2 W</li>
+            <li>Fully 3D printed: about 53 hours and 500 g of PLA</li>
+          </ul>
+        </li>
+        <li class="fam">
+          <span class="fam__n mono">03</span>
+          <h4 class="fam__name">OrionGlasses</h4>
+          <p class="fam__lede">Orion, worn on your face.</p>
+          <ul class="fam__specs mono">
+            <li>Camera in one arm, battery in the other, so the weight stays balanced</li>
+            <li>ESP32, talking to Orion over Wi-Fi</li>
+            <li>A command from the glasses reaches the robot, and the robot moves</li>
+            <li>10 printed parts in one set</li>
+          </ul>
+        </li>
+      </ol>
+
+      <h3 class="studio__group mono">Also under Casper Technology</h3>
+      <ul class="others">
+        <li class="other">
+          <h4 class="other__name">Casper AI</h4>
+          <p>A personal AI assistant for the desktop.</p>
+        </li>
+        <li class="other">
+          <h4 class="other__name">Casper Software</h4>
+          <p>Websites and custom software for businesses.</p>
+        </li>
+        <li class="other">
+          <h4 class="other__name">UMAY</h4>
+          <p>Search and rescue for earthquakes. A thermal drone searches from above, a handheld probe listens for breath under the rubble.</p>
+        </li>
+      </ul>
+    </section>
+
+    <!-- 7. SENSORS -->
+    <section class="sensors" id="sensors" data-key="sensors">
+      <div class="sec-head">
+        <h2 class="sec-title">Sensors</h2>
+        <p class="sec-sub">Every graph here is live, and every one is measuring you. Nothing leaves your browser. It's gone when you close the tab.</p>
+      </div>
+      <div class="panel">
+        <figure class="inst inst--wide"><figcaption class="mono">Mouse heatmap <b data-v="heat">0 points</b></figcaption><canvas data-inst="heat"></canvas></figure>
+        <figure class="inst"><figcaption class="mono">Scroll oscilloscope <b data-v="scope">0 px/s</b></figcaption><canvas data-inst="scope"></canvas></figure>
+        <figure class="inst"><figcaption class="mono">Frame rate <b data-v="fps">0 fps</b></figcaption><canvas data-inst="fps"></canvas></figure>
+        <figure class="inst"><figcaption class="mono">Ghost radar <b data-v="radar">scanning</b></figcaption><canvas data-inst="radar"></canvas></figure>
+        <figure class="inst"><figcaption class="mono">Session <b data-v="clock">00:00</b></figcaption><canvas data-inst="clock"></canvas></figure>
+        <figure class="inst inst--wide" data-gh-panel hidden><figcaption class="mono">GitHub languages <b data-v="gh">loading</b></figcaption><canvas data-inst="gh"></canvas></figure>
+      </div>
+    </section>
+
+    <!-- 8. CORRIDOR -->
+    <section class="tunnel" data-key="tunnel">
+      <div class="tunnel__pin">
+        <p class="tunnel__depth mono">Room <span data-depth>01</span> of 06</p>
+      </div>
+    </section>
+
+    <!-- 8. FINAL -->
+    <section class="final" data-key="final">
+      <figure class="final__quote">
+        <blockquote lang="tr">Hayatta en hakiki mürşit ilimdir.</blockquote>
+        <figcaption><span>Atatürk</span><span class="mono">The truest guide in life is science.</span></figcaption>
+      </figure>
+      <nav class="final__links" aria-label="Elsewhere">
+        <a class="outlink" data-gh href="#"><span class="outlink__name">GitHub</span><span class="outlink__handle mono">CASPER00531453</span></a>
+        <a class="outlink" data-ig href="#"><span class="outlink__name">Instagram</span><span class="outlink__handle mono">@casper_bey8</span></a>
+      </nav>
+      <footer class="footer mono">
+        <span>© 2026 Casper</span>
+        <span>is-a.dev</span>
+        <button class="footer__top" type="button" data-top>Back to top</button>
+      </footer>
+    </section>
+  </main>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
