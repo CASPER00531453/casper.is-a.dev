@@ -261,7 +261,11 @@ langBtn.addEventListener("click", async () => {
   const root = document.documentElement;
   root.classList.add("is-glitching");
   try {
-    if (document.startViewTransition) await Promise.race([document.startViewTransition(swapLang).finished, new Promise((r) => setTimeout(r, 1500))]);
+    if (document.startViewTransition) {
+      const vt = document.startViewTransition(swapLang);
+      vt.ready.catch(() => {}); // efekt iptal edilse de dil değişir
+      await Promise.race([vt.finished, new Promise((r) => setTimeout(r, 1500))]);
+    }
     else { swapLang(); await new Promise((r) => setTimeout(r, 620)); }
   } catch (err) { console.warn(err); }
   root.classList.remove("is-glitching");
