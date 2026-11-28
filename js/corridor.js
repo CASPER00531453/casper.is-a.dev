@@ -12,7 +12,7 @@ export const PROJECTS = [
   ["OrionGlasses", "Smart glasses"],
   ["UMAY", "Earthquake search and rescue"],
   ["Casper AI", "Desktop AI assistant"],
-  ["Casper Software", "Websites and software"],
+  ["Casper Software", "Web and software projects"],
 ];
 
 export function createCorridor(renderer) {
