@@ -317,15 +317,6 @@ html[lang="tr"] .term__body .t-cmd::before { content: "casper@hayalet:~$ "; }
 .studio__head { display: grid; gap: 18px; max-width: 720px; margin-bottom: clamp(48px, 7vw, 88px); justify-items: start; }
 .studio__logo { margin: 0; }
 .studio__logo img { display: block; width: min(560px, 78vw); height: auto; }
-.studio__link {
-  color: var(--fg);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 5px;
-  text-decoration-color: rgba(237, 237, 237, .45);
-  transition: text-decoration-color .25s;
-}
-.studio__link:hover { text-decoration-color: var(--fg); }
 .studio__group { margin: 0 0 14px; font-weight: 400; color: var(--dim); }
 .others {
   list-style: none; margin: 0; padding: 0; max-width: 980px;

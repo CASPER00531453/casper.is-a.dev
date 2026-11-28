@@ -31,7 +31,6 @@ const TR = {
   "in text.": "yazıyla.",
   "I'm Burak. Online I go by Casper, the ghost in the machine. Here that ghost is rebuilt from plain characters, thirty times a second. Move your mouse to move the light.": "Ben Burak. İnternette adım Casper, makinedeki hayalet. Burada o hayalet saniyede otuz kez düz harflerden yeniden kuruluyor. Fareyi gezdir, ışık da gezsin.",
   "My personal projects under one name, from software to printed parts.": "Tek isim altında kişisel projelerim, yazılımdan baskı parçalarına.",
-  "Casper Technology website": "Casper Technology web sitesi",
   "The Orion family": "Orion ailesi",
   "A voice assistant that speaks Turkish.": "Türkçe konuşan sesli asistan.",
   "Runs your computer: Spotify, media keys, volume, windows, shortcuts, typing": "Bilgisayarı yönetir: Spotify, medya tuşları, ses, pencereler, kısayollar, yazı yazma",

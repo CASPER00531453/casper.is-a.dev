@@ -72,6 +72,8 @@ export function initTerminal({ config, scrollTo, summon }) {
         ["Orion", "Turkish voice assistant", "Türkçe sesli asistan"], ["OrionDuck", "walking robot duck", "yürüyen robot ördek"],
         ["OrionGlasses", "smart glasses", "akıllı gözlük"], ["UMAY", "earthquake search and rescue", "deprem arama kurtarma"],
         ["Casper AI", "desktop AI assistant", "masaüstü yapay zeka asistanı"], ["Casper Software", "web and software projects", "web ve yazılım projeleri"],
+        ["Kai", "Windows companion for Claude Code", "Claude Code için Windows yardımcısı"], ["Kai for Android", "Kai's remote control on the phone", "Kai'nin telefondaki kumandası"],
+        ["Caspers", "Windows terminal for coding agents", "kodlama ajanları için Windows terminali"], ["Casper xCloud", "Windows app for Xbox Cloud Gaming", "Xbox Cloud Gaming için Windows uygulaması"],
       ].map(([n, en, tr]) => `  ${n.padEnd(16)} ${L(en, tr)}`).join("\n")),
     },
     manifesto: { d: ["What drives me", "Beni ne sürüklüyor"], run: () => type(manifesto(), "t-out", 10) },
