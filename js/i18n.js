@@ -30,7 +30,7 @@ const TR = {
   "Twelve thousand particles pulled toward the center.": "Merkeze çekilen on iki bin parçacık.",
   "in text.": "yazıyla.",
   "I'm Burak. Online I go by Casper, the ghost in the machine. Here that ghost is rebuilt from plain characters, thirty times a second. Move your mouse to move the light.": "Ben Burak. İnternette adım Casper, makinedeki hayalet. Burada o hayalet saniyede otuz kez düz harflerden yeniden kuruluyor. Fareyi gezdir, ışık da gezsin.",
-  "My compound startup. Several small products under one roof, built end to end, from the software down to the printed parts.": "Benim compound startup'ım. Tek çatı altında birkaç küçük ürün; yazılımından baskı parçalarına kadar baştan sona.",
+  "My compound startup. Several small products under one roof, from software to printed parts.": "Benim compound startup'ım. Tek çatı altında, yazılımdan baskı parçalarına birkaç küçük ürün.",
   "Casper Technology website": "Casper Technology web sitesi",
   "The Orion family": "Orion ailesi",
   "A voice assistant that speaks Turkish.": "Türkçe konuşan sesli asistan.",
@@ -64,8 +64,8 @@ const TR = {
   "Back to top": "Başa dön",
 };
 const MANIFESTO = {
-  en: "From code to circuits to printed plastic, I build things end to end. Most of the work is invisible. That's how I like it.",
-  tr: "Koddan devreye, devreden plastiğe, her şeyi baştan sona kendim yapıyorum. İşin çoğu görünmez. Ben de böyle seviyorum.",
+  en: "Code, circuits, printed plastic. I start with an idea and see where it goes. Most of it stays invisible. That's how I like it.",
+  tr: "Kod, devre, baskı plastik. Bir fikirle başlıyorum, nereye gideceğine bakıyorum. Çoğu görünmez kalıyor. Ben de böyle seviyorum.",
 };
 const ARIA = { "Sections": "Bölümler", "Terminal command": "Terminal komutu", "Elsewhere": "Diğer adresler" };
 
