@@ -276,7 +276,7 @@ export function createSmoke(renderer, { mobile }) {
     pulse() { pulse = 1; },
     buildSign,
     update(t, dt, target, input) {
-      const k = Math.min(1, dt * 2.2);
+      const k = Math.min(1, dt * (target.m > 3.5 ? 3.6 : 2.2));
       for (const key in state) state[key] += (target[key] - state[key]) * k;
       pulse = Math.max(0, pulse - dt * 0.7);
 

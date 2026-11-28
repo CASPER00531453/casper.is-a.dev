@@ -9,6 +9,7 @@ import { initCursor } from "./cursor.js";
 import { initTerminal } from "./terminal.js";
 import { initSensors } from "./sensors.js";
 import { createCorridor } from "./corridor.js";
+import { L, lang, manifesto, collect, apply, setLang, onLang } from "./i18n.js";
 
 /* =========================================================
    AYARLAR — kendi bilgilerini buraya yaz
@@ -94,6 +95,7 @@ if (mobile) {
 }
 const keyed = $$("[data-key]");
 const target = { ...KEYS.hero };
+let tunnelP = 0;
 const readTarget = () => {
   const mid = innerHeight / 2;
   const offs = keyed.map((el) => { const r = el.getBoundingClientRect(); return r.top + Math.min(r.height, innerHeight) / 2 - mid; });
@@ -105,6 +107,8 @@ const readTarget = () => {
     if (offs[i] <= 0 && offs[i + 1] > 0) { a = i; b = i + 1; s = THREE.MathUtils.smoothstep(1 - offs[b] / innerHeight, 0.05, 0.95); break; }
   }
   if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) { a = b = keyed.length - 1; }
+  // imza koridorun içinde, kapı açılırken toplanmaya başlar
+  if (keyed[a].dataset.key === "tunnel" && b !== a) s = THREE.MathUtils.smoothstep(tunnelP, 0.82, 0.9);
   const A = KEYS[keyed[a].dataset.key], B = KEYS[keyed[b].dataset.key];
   for (const k in target) target[k] = A[k] + (B[k] - A[k]) * s;
 };
@@ -156,8 +160,9 @@ gsap.ticker.add(() => {
   // koridor: bölüm içindeki ilerleme ve görünürlük (girişte ve çıkışta yumuşak geçiş)
   const tr = tunnelEl.getBoundingClientRect();
   const tp = THREE.MathUtils.clamp(-tr.top / Math.max(1, tr.height - innerHeight), 0, 1);
+  tunnelP = tp;
   const inView = tr.top < innerHeight && tr.bottom > 0;
-  const cf = inView ? THREE.MathUtils.smootherstep(Math.min(1 - tr.top / innerHeight, tr.bottom / innerHeight), 0, 1) : 0;
+  const cf = inView ? THREE.MathUtils.smootherstep(1 - tr.top / innerHeight, 0, 1) * (1 - THREE.MathUtils.smoothstep(tp, 0.88, 0.99)) : 0;
 
   if (renderer) {
     readTarget();
@@ -189,15 +194,20 @@ addEventListener("resize", () => {
 // İlerleme çubuğu
 gsap.to(".progress i", { scaleX: 1, ease: "none", scrollTrigger: { start: 0, end: "max", scrub: true } });
 
-// Manifesto: kelimeler bulanıklıktan çıkıyor
+// Manifesto: kelimeler tek tek belirginleşiyor (dil değişince yeniden kurulur)
 const split = $("[data-split]");
-split.innerHTML = split.textContent.trim().split(/\s+/).map((w) => `<span class="w">${w}</span>`).join(" ");
-if (!reduced) {
-  gsap.to($$(".w", split), {
+let manifestoTween = null;
+const buildManifesto = () => {
+  manifestoTween?.scrollTrigger?.kill();
+  manifestoTween?.kill();
+  split.innerHTML = manifesto().split(/\s+/).map((w) => `<span class="w">${w}</span>`).join(" ");
+  if (reduced) return;
+  manifestoTween = gsap.to($$(".w", split), {
     opacity: 1, y: 0, stagger: 0.1, ease: "none",
     scrollTrigger: { trigger: ".manifesto", start: "top top", end: "bottom bottom", scrub: 0.8 },
   });
-}
+};
+buildManifesto();
 
 // Laboratuvar: dikey scroll → yatay kayma (masaüstü)
 const mm = gsap.matchMedia();
@@ -223,9 +233,44 @@ $$(".sec-title").forEach((el) => {
   ScrollTrigger.create({ trigger: `#${id}`, start: "top 55%", end: "bottom 45%", onToggle: (st) => link?.classList.toggle("is-active", st.isActive) });
 });
 
+/* ---------- Dil ---------- */
+collect();
+const langBtn = $("[data-lang]");
+onLang(() => {
+  $$("[data-l]", langBtn).forEach((x) => x.classList.toggle("is-on", x.dataset.l === lang));
+  langBtn.setAttribute("aria-label", L("Türkçeye geç", "Switch to English"));
+  langBtn.lang = L("tr", "en");
+  buildManifesto();
+});
+apply();
+
+// Yazı uzunluğu değişince sayfa kayar; ekrandaki bölümün yeri korunur
+const swapLang = () => {
+  const sec = keyed.find((el) => { const r = el.getBoundingClientRect(); return r.top <= innerHeight / 2 && r.bottom > innerHeight / 2; });
+  const before = sec?.getBoundingClientRect().top;
+  setLang(lang === "tr" ? "en" : "tr");
+  ScrollTrigger.refresh();
+  lenis.resize();
+  if (sec) lenis.scrollTo(scrollY + sec.getBoundingClientRect().top - before, { immediate: true, force: true });
+};
+let glitching = false;
+langBtn.addEventListener("click", async () => {
+  if (glitching) return;
+  if (reduced) return swapLang();
+  glitching = true;
+  const root = document.documentElement;
+  root.classList.add("is-glitching");
+  try {
+    if (document.startViewTransition) await Promise.race([document.startViewTransition(swapLang).finished, new Promise((r) => setTimeout(r, 1500))]);
+    else { swapLang(); await new Promise((r) => setTimeout(r, 620)); }
+  } catch (err) { console.warn(err); }
+  root.classList.remove("is-glitching");
+  glitching = false;
+});
+
 /* ---------- Saat ---------- */
 const clock = $("[data-clock]");
-const tickClock = () => (clock.textContent = new Date().toLocaleTimeString("en-GB"));
+const tickClock = () => (clock.textContent = new Date().toLocaleTimeString(L("en-GB", "tr-TR")));
 tickClock();
 setInterval(tickClock, 1000);
 

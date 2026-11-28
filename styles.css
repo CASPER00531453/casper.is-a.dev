@@ -142,22 +142,44 @@ main, .nav { position: relative; z-index: 2; }
 }
 .nav__links a:hover, .nav__links a.is-active { color: var(--fg); }
 .nav__links a:hover::after, .nav__links a.is-active::after { transform: scaleX(1); transform-origin: left; }
-.nav__right { justify-self: end; }
-
-.sound {
-  display: inline-flex; align-items: center; gap: 10px;
-  background: none; border: 1px solid var(--line); border-radius: 999px;
-  padding: .5em .95em; font-size: .875rem; color: var(--dim);
-  transition: color .25s, border-color .25s;
+.lang {
+  justify-self: end;
+  display: inline-flex; gap: 2px;
+  padding: 6px;
+  background: rgba(0, 0, 0, .5);
+  border: 1px solid var(--line); border-radius: 4px;
+  font-family: var(--mono); font-size: .8125rem; line-height: 1;
 }
-.sound:hover, .sound[aria-pressed="true"] { color: var(--fg); border-color: rgba(237, 237, 237, .4); }
-.sound__bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; }
-.sound__bars i { width: 2px; height: 3px; background: currentColor; transition: height .2s; }
-.sound[aria-pressed="true"] .sound__bars i { animation: eq 1s var(--ease) infinite alternate; }
-.sound[aria-pressed="true"] .sound__bars i:nth-child(2) { animation-delay: -.3s; }
-.sound[aria-pressed="true"] .sound__bars i:nth-child(3) { animation-delay: -.6s; }
-.sound[aria-pressed="true"] .sound__bars i:nth-child(4) { animation-delay: -.15s; }
-@keyframes eq { from { height: 3px; } to { height: 12px; } }
+.lang span { padding: 6px 8px; color: var(--dim); transition: color .2s, background-color .2s; }
+.lang:hover span { color: var(--fg); }
+.lang span.is-on { background: var(--fg); color: #000; }
+
+/* Dil değişirken ekran bozulması: görüntü şeritlere bölünüp kayar */
+.glitch { position: fixed; inset: 0; z-index: 80; pointer-events: none; opacity: 0; }
+.is-glitching .glitch { opacity: 1; animation: glitch-bars .62s steps(1) both; }
+@keyframes glitch-bars {
+  0%   { background: linear-gradient(transparent 12%, rgba(255,255,255,0.38) 12% 13%, transparent 13% 61%, rgba(255,255,255,0.12) 61% 68%, transparent 68%); }
+  16%  { background: linear-gradient(transparent 33%, rgba(255,255,255,0.20) 33% 41%, transparent 41% 80%, rgba(255,255,255,0.40) 80% 81%, transparent 81%); }
+  32%  { background: linear-gradient(rgba(255,255,255,0.10) 6%, transparent 6% 48%, rgba(255,255,255,0.35) 48% 49%, transparent 49%); }
+  48%  { background: linear-gradient(transparent 70%, rgba(255,255,255,0.17) 70% 84%, transparent 84%); }
+  64%  { background: linear-gradient(transparent 22%, rgba(255,255,255,0.30) 22% 23%, transparent 23% 90%, rgba(255,255,255,0.10) 90%); }
+  80%, 100% { background: none; }
+}
+/* sadece yeni görüntü: şeritlere bölünür, kayar, kırmızıya ve maviye çalar */
+html.is-glitching::view-transition { background: #000; }
+html.is-glitching::view-transition-group(root) { animation: none; }
+html.is-glitching::view-transition-old(root) { display: none; }
+html.is-glitching::view-transition-new(root) { mix-blend-mode: normal; animation: glitch-new .62s steps(1) both; }
+@keyframes glitch-new {
+  0%   { transform: translateX(26px); filter: sepia(1) saturate(7) hue-rotate(-50deg); clip-path: polygon(0 0, 100% 0, 100% 22%, 0 22%, 0 27%, 100% 27%, 100% 71%, 0 71%, 0 74%, 100% 74%, 100% 100%, 0 100%); }
+  13%  { transform: translateX(-38px) skewX(3deg); filter: sepia(1) saturate(7) hue-rotate(150deg); clip-path: polygon(0 4%, 100% 4%, 100% 38%, 0 38%, 0 41%, 100% 41%, 100% 88%, 0 88%); }
+  26%  { transform: translate(18px, -12px); filter: grayscale(1) contrast(1.9); clip-path: polygon(0 0, 100% 0, 100% 55%, 0 55%, 0 61%, 100% 61%, 100% 100%, 0 100%); }
+  39%  { transform: translateX(-54px); filter: sepia(1) saturate(7) hue-rotate(-50deg); clip-path: polygon(0 12%, 100% 12%, 100% 47%, 0 47%, 0 66%, 100% 66%, 100% 94%, 0 94%); }
+  52%  { transform: scaleY(1.04) translateX(12px); filter: sepia(1) saturate(7) hue-rotate(150deg); clip-path: polygon(0 0, 100% 0, 100% 80%, 0 80%, 0 83%, 100% 83%, 100% 100%, 0 100%); }
+  65%  { transform: translateX(-8px); filter: none; clip-path: none; }
+  78%  { transform: translateX(5px) skewX(-1deg); filter: grayscale(1) contrast(1.5); clip-path: none; }
+  90%, 100% { transform: none; filter: none; clip-path: none; }
+}
 
 .progress { position: fixed; left: 0; right: 0; bottom: 0; height: 2px; z-index: 40; }
 .progress i { display: block; height: 100%; background: var(--fg); transform-origin: left; transform: scaleX(0); }
@@ -272,6 +294,7 @@ main, .nav { position: relative; z-index: 2; }
 }
 .term__body p { white-space: pre-wrap; word-break: break-word; }
 .term__body .t-cmd { color: var(--fg); }
+html[lang="tr"] .term__body .t-cmd::before { content: "casper@hayalet:~$ "; }
 .term__body .t-cmd::before { content: "casper@ghost:~$ "; color: var(--dim); }
 .term__body .t-out { color: #bdbdbd; }
 .term__body .t-dim { color: var(--dim); }
@@ -412,7 +435,7 @@ main, .nav { position: relative; z-index: 2; }
 /* =========================================================
    Tunnel + final
    ========================================================= */
-.tunnel { height: 520vh; position: relative; }
+.tunnel { height: 480vh; position: relative; }
 .tunnel__pin { position: sticky; top: 0; height: 100vh; display: grid; place-items: end center; padding-bottom: 8vh; }
 .tunnel__depth { color: var(--dim); font-variant-numeric: tabular-nums; }
 .tunnel__depth span { color: var(--fg); }

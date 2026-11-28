@@ -1,3 +1,4 @@
+import { L, lang, manifesto } from "./i18n.js";
 /* Haunted terminal: a small console you can actually type into. */
 export function initTerminal({ config, scrollTo, summon }) {
   const body = document.querySelector("[data-term-body]");
@@ -36,79 +37,83 @@ export function initTerminal({ config, scrollTo, summon }) {
     };
     step();
   });
-  const go = (label, id) => { print(`Heading to ${label}…`, "t-dim"); setTimeout(() => scrollTo(id), 350); };
+  const go = (label, id) => { print(L(`Heading to ${label[0]}…`, `${label[1]} gidiliyor…`), "t-dim"); setTimeout(() => scrollTo(id), 350); };
 
-  const MANIFESTO = "From code to circuits to printed plastic, I build things end to end. Most of the work is invisible. That's how I like it.";
-
+  // [İngilizce ad, "… gidiliyor" öncesi Türkçe hali], hedef
   const PLACES = {
-    lab: ["the lab", "#lab"], text: ["the text ghost", "#ascii"], studio: ["Casper Technology", "#studio"],
-    sensors: ["the sensors", "#sensors"], corridor: ["the corridor", "#corridor"], end: ["the end", "#final"],
+    lab: [["the lab", "Laboratuvara"], "#lab"], text: [["the text ghost", "Yazıdan hayalete"], "#ascii"], studio: [["Casper Technology", "Casper Technology'ye"], "#studio"],
+    sensors: [["the sensors", "Sensörlere"], "#sensors"], corridor: [["the corridor", "Koridora"], "#corridor"], end: [["the end", "Sona"], "#final"],
   };
+  const PLACE_TR = { lab: "laboratuvar", text: "yazı", studio: "stüdyo", sensors: "sensörler", corridor: "koridor", end: "son" };
   const FILES = {
-    "manifesto.txt": () => type(MANIFESTO, "t-out", 10),
-    "orionduck.glb": () => print("binary file: the OrionDuck model. See it in the lab."),
+    "manifesto.txt": () => type(manifesto(), "t-out", 10),
+    "orionduck.glb": () => print(L("binary file: the OrionDuck model. See it in the lab.", "ikili dosya: OrionDuck modeli. Laboratuvarda görebilirsin.")),
   };
-  const commandNames = () => Object.keys(COMMANDS).filter((k) => COMMANDS[k].desc);
+  const placeKey = (w) => (Object.hasOwn(PLACES, w) ? w : Object.keys(PLACE_TR).find((k) => PLACE_TR[k] === w));
+  const listed = () => Object.keys(COMMANDS).filter((k) => COMMANDS[k].d);
+  const shown = (k) => L(k, COMMANDS[k].tr || k);
 
+  // d: [İngilizce açıklama, Türkçe açıklama] · tr: Türkçe komut adı (iki ad da her dilde çalışır)
   const COMMANDS = {
     help: {
-      desc: "Show this list",
-      run: () => print("Commands:\n" + commandNames().map((k) => `  ${k.padEnd(11)} ${COMMANDS[k].desc}`).join("\n")),
+      tr: "yardım", d: ["Show this list", "Bu listeyi gösterir"],
+      run: () => print(L("Commands:\n", "Komutlar:\n") + listed().map((k) => `  ${shown(k).padEnd(12)} ${L(...COMMANDS[k].d)}`).join("\n")),
     },
-    whoami: { desc: "Who I am", run: () => print("Burak. Online I go by Casper. I write code, design interfaces and build robots.") },
+    whoami: { tr: "kimim", d: ["Who I am", "Ben kimim"], run: () => print(L("Burak. Online I go by Casper. I write code, design interfaces and build robots.", "Burak. İnternette adım Casper. Kod yazıyor, arayüz tasarlıyor, robot yapıyorum.")) },
     about: {
-      desc: "The longer version",
-      run: () => print("I'm Burak. I build interfaces and interactions for the web, and I work on Casper Technology: Orion, OrionDuck, OrionGlasses, Casper AI and UMAY. Almost everything you see here is drawn live in your browser."),
+      tr: "hakkımda", d: ["The longer version", "Biraz daha uzunu"],
+      run: () => print(L(
+        "I'm Burak. I build interfaces and interactions for the web, and I work on Casper Technology: Orion, OrionDuck, OrionGlasses, Casper AI and UMAY. Almost everything you see here is drawn live in your browser.",
+        "Ben Burak. Web için arayüz ve etkileşim yapıyorum, Casper Technology üzerinde çalışıyorum: Orion, OrionDuck, OrionGlasses, Casper AI ve UMAY. Burada gördüklerinin neredeyse hepsi tarayıcında canlı çiziliyor.")),
     },
     projects: {
-      desc: "What I work on",
+      tr: "projeler", d: ["What I work on", "Üzerinde çalıştıklarım"],
       run: () => print([
-        "  Orion            Turkish voice assistant",
-        "  OrionDuck        walking robot duck",
-        "  OrionGlasses     smart glasses",
-        "  UMAY             earthquake search and rescue",
-        "  Casper AI        desktop AI assistant",
-        "  Casper Software  web and software projects",
-      ].join("\n")),
+        ["Orion", "Turkish voice assistant", "Türkçe sesli asistan"], ["OrionDuck", "walking robot duck", "yürüyen robot ördek"],
+        ["OrionGlasses", "smart glasses", "akıllı gözlük"], ["UMAY", "earthquake search and rescue", "deprem arama kurtarma"],
+        ["Casper AI", "desktop AI assistant", "masaüstü yapay zeka asistanı"], ["Casper Software", "web and software projects", "web ve yazılım projeleri"],
+      ].map(([n, en, tr]) => `  ${n.padEnd(16)} ${L(en, tr)}`).join("\n")),
     },
-    manifesto: { desc: "Why I build", run: () => type(MANIFESTO, "t-out", 10) },
-    lab: { desc: "Go to the live 3D lab", run: () => go(...PLACES.lab) },
-    text: { desc: "Go to the ghost made of text", run: () => go(...PLACES.text) },
-    studio: { desc: "Go to Casper Technology", run: () => go(...PLACES.studio) },
-    sensors: { desc: "Go to the live graphs", run: () => go(...PLACES.sensors) },
-    corridor: { desc: "Walk the corridor", run: () => go(...PLACES.corridor) },
-    summon: { desc: "Scatter the ghost and pull it back", run: () => { summon(); print("The ghost scattered. It'll be back in a moment.", "t-dim"); } },
-    date: { desc: "Your local date and time", run: () => print(new Date().toLocaleString("en-GB", { dateStyle: "full", timeStyle: "medium" })) },
-    github: { desc: "My GitHub", run: () => printLink("github.com/CASPER00531453", config.github) },
-    instagram: { desc: "My Instagram", run: () => printLink("@casper_bey8", config.instagram) },
+    manifesto: { d: ["Why I build", "Neden yapıyorum"], run: () => type(manifesto(), "t-out", 10) },
+    lab: { tr: "laboratuvar", d: ["Go to the live 3D lab", "Canlı 3D laboratuvara git"], run: () => go(...PLACES.lab) },
+    text: { tr: "yazı", d: ["Go to the ghost made of text", "Yazıdan yapılmış hayalete git"], run: () => go(...PLACES.text) },
+    studio: { tr: "stüdyo", d: ["Go to Casper Technology", "Casper Technology'ye git"], run: () => go(...PLACES.studio) },
+    sensors: { tr: "sensörler", d: ["Go to the live graphs", "Canlı grafiklere git"], run: () => go(...PLACES.sensors) },
+    corridor: { tr: "koridor", d: ["Walk the corridor", "Koridorda yürü"], run: () => go(...PLACES.corridor) },
+    summon: { tr: "çağır", d: ["Scatter the ghost and pull it back", "Hayaleti dağıtıp geri toplar"], run: () => { summon(); print(L("The ghost scattered. It'll be back in a moment.", "Hayalet dağıldı. Birazdan geri gelir."), "t-dim"); } },
+    date: { tr: "tarih", d: ["Your local date and time", "Yerel tarih ve saat"], run: () => print(new Date().toLocaleString(L("en-GB", "tr-TR"), { dateStyle: "full", timeStyle: "medium" })) },
+    github: { d: ["My GitHub", "GitHub'ım"], run: () => printLink("github.com/CASPER00531453", config.github) },
+    instagram: { d: ["My Instagram", "Instagram'ım"], run: () => printLink("@casper_bey8", config.instagram) },
     "atatürk": {
-      desc: "Founder of the Republic of Türkiye",
+      d: ["Founder of the Republic of Türkiye", "Ulu Önder"],
       run: async () => {
         await type("Hayatta en hakiki mürşit ilimdir.", "t-out", 28);
-        await type("The truest guide in life is science.", "t-dim", 14);
+        if (lang === "en") await type("The truest guide in life is science.", "t-dim", 14);
         await type("— Mustafa Kemal Atatürk", "t-out", 22);
       },
     },
-    ls: { desc: "List files and places", run: () => print([...Object.keys(PLACES).map((k) => k + "/"), ...Object.keys(FILES)].join("   ")) },
+    ls: { d: ["List files and places", "Dosyaları ve yerleri listeler"], run: () => print([...Object.keys(PLACES).map((k) => L(k, PLACE_TR[k]) + "/"), ...Object.keys(FILES)].join("   ")) },
     cat: {
-      desc: "Read a file, e.g. cat manifesto.txt",
-      run: (arg) => (Object.hasOwn(FILES, arg) ? FILES[arg]() : print(`cat: ${arg || "which file?"}${arg ? ": no such file" : ""}`, "t-err")),
+      d: ["Read a file, e.g. cat manifesto.txt", "Dosya okur, örn. cat manifesto.txt"],
+      run: (arg) => (Object.hasOwn(FILES, arg) ? FILES[arg]() : print(arg ? L(`cat: ${arg}: no such file`, `cat: ${arg}: böyle bir dosya yok`) : L("cat: which file?", "cat: hangi dosya?"), "t-err")),
     },
     cd: {
-      desc: "Go to a place, e.g. cd lab",
+      d: ["Go to a place, e.g. cd lab", "Bir yere gider, örn. cd laboratuvar"],
       run: (arg) => {
-        const key = arg.replace(/\/$/, "").toLowerCase();
-        if (Object.hasOwn(PLACES, key)) go(...PLACES[key]);
-        else if (!key || key === "~" || key === "..") go("the top", 0);
-        else print(`cd: ${arg}: no such place`, "t-err");
+        const raw = arg.replace(/\/$/, "");
+        const key = placeKey(raw.toLowerCase()) || placeKey(raw.toLocaleLowerCase("tr-TR"));
+        if (key) go(...PLACES[key]);
+        else if (!raw || raw === "~" || raw === "..") go(["the top", "Başa"], 0);
+        else print(L(`cd: ${arg}: no such place`, `cd: ${arg}: böyle bir yer yok`), "t-err");
       },
     },
-    clear: { desc: "Clear the screen", run: () => body.replaceChildren() },
+    clear: { tr: "temizle", d: ["Clear the screen", "Ekranı temizler"], run: () => body.replaceChildren() },
     // listede görünmeyenler
     echo: { run: (arg) => print(arg) },
-    sudo: { run: () => print("Only ghosts have root here.", "t-err") },
+    sudo: { run: () => print(L("Only ghosts have root here.", "Burada kök yetkisi sadece hayaletlerde."), "t-err") },
   };
-  const ALIASES = { ataturk: "atatürk", ascii: "text", yardım: "help", yardim: "help" };
+  const ALIASES = { ataturk: "atatürk", ascii: "text", yardim: "help", yazi: "text", cagir: "summon", hakkimda: "about", studyo: "studio", sensorler: "sensors" };
+  for (const k in COMMANDS) if (COMMANDS[k].tr) ALIASES[COMMANDS[k].tr] = k;
 
   // Türkçe ve İngilizce küçük harf kuralları farklı (I/ı), ikisini de dener
   const find = (word) => {
@@ -126,10 +131,10 @@ export function initTerminal({ config, scrollTo, summon }) {
     history.push(line); hIndex = history.length;
     const [word, ...rest] = line.split(/\s+/);
     const cmd = find(word);
-    if (!cmd) return print(`command not found: ${word}. Type 'help' for the list.`, "t-err");
+    if (!cmd) return print(L(`command not found: ${word}. Type 'help' for the list.`, `komut bulunamadı: ${word}. Liste için 'yardım' yaz.`), "t-err");
     busy = true;
     try { await cmd.run(rest.join(" ")); }
-    catch (err) { console.error(err); print("something went wrong", "t-err"); }
+    catch (err) { console.error(err); print(L("something went wrong", "bir şeyler ters gitti"), "t-err"); }
     finally { busy = false; }
   };
 
@@ -138,7 +143,7 @@ export function initTerminal({ config, scrollTo, summon }) {
     else if (e.key === "ArrowUp") { e.preventDefault(); if (hIndex > 0) input.value = history[--hIndex] || ""; }
     else if (e.key === "ArrowDown") { e.preventDefault(); hIndex = Math.min(history.length, hIndex + 1); input.value = history[hIndex] || ""; }
     else if (e.key === "Tab" && !e.shiftKey && input.value.trim()) { // boşken Tab sayfada gezinmeye devam eder
-      const hit = [...commandNames(), ...Object.keys(ALIASES)].find((c) => c.startsWith(input.value.trim().toLowerCase()));
+      const hit = [...listed().map(shown), ...listed(), ...Object.keys(ALIASES)].find((c) => c.startsWith(input.value.trim().toLocaleLowerCase(L("en", "tr-TR"))));
       if (hit) { e.preventDefault(); input.value = hit; }
     }
   });
@@ -150,9 +155,9 @@ export function initTerminal({ config, scrollTo, summon }) {
     if (!en.isIntersecting || introduced) return;
     introduced = true;
     busy = true;
-    await type("Connection established.", "t-dim", 22);
-    await type("Welcome. This is my console, type whatever you like.", "t-out", 18);
-    await type("Start with 'help'. Tab completes commands.", "t-dim", 14);
+    await type(L("Connection established.", "Bağlantı kuruldu."), "t-dim", 22);
+    await type(L("Welcome. This is my console, type whatever you like.", "Hoş geldin. Burası benim konsolum, istediğini yaz."), "t-out", 18);
+    await type(L("Start with 'help'. Tab completes commands.", "'yardım' yazarak başla. Sekme tuşu komutu tamamlar."), "t-dim", 14);
     busy = false;
   }, { threshold: 0.45 });
   io.observe(term);

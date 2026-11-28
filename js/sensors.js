@@ -1,3 +1,4 @@
+import { L, onLang } from "./i18n.js";
 /* Sensör paneli: ziyaretçinin kendi verisiyle çalışan canlı grafikler.
    Hiçbir veri bir yere gönderilmiyor; hepsi bellekte. */
 export function initSensors({ getSpectrum, githubUser }) {
@@ -55,21 +56,26 @@ export function initSensors({ getSpectrum, githubUser }) {
   new IntersectionObserver(([en]) => { visible = en.isIntersecting; if (visible) fit(); }, { rootMargin: "100px" }).observe(section);
 
   /* ---- GitHub dilleri (isteğe bağlı) ---- */
-  let langs = null;
+  let langs = null, repoCount = 0;
   if (githubUser) {
     document.querySelector("[data-gh-panel]").hidden = false;
     fetch(`https://api.github.com/users/${encodeURIComponent(githubUser)}/repos?per_page=100`)
       .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
       .then((repos) => {
         const m = {};
+        repoCount = repos.length;
         repos.forEach((r) => { if (r.language) m[r.language] = (m[r.language] || 0) + 1; });
         langs = Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, 7);
-        val("gh").textContent = `${repos.length} repos`;
+        val("gh").textContent = `${repos.length} repo${L("s", "")}`;
         requestAnimationFrame(fit);
       })
-      .catch(() => { val("gh").textContent = "unavailable"; });
+      .catch(() => { val("gh").textContent = L("unavailable", "ulaşılamadı"); });
   }
 
+  onLang(() => { // çizim sırasında yenilenmeyen etiketler
+    if (langs) val("gh").textContent = `${repoCount} repo${L("s", "")}`;
+    else if (githubUser) val("gh").textContent = L("loading", "yükleniyor");
+  });
   let frame = 0;
   return {
     // her karede main.js'ten çağrılır
@@ -98,7 +104,7 @@ export function initSensors({ getSpectrum, githubUser }) {
           ctx.fillStyle = FG + (0.15 + v * 0.85) + ")";
           ctx.fillRect(x * cw + (cw - s) / 2, y * ch + (ch - s) / 2, s, s);
         }
-        val("heat").textContent = `${heatCount.toLocaleString("en-US")} points`;
+        val("heat").textContent = `${heatCount.toLocaleString(L("en-US", "tr-TR"))} ${L("points", "nokta")}`;
       }
 
       /* scroll osiloskobu */
@@ -162,7 +168,7 @@ export function initSensors({ getSpectrum, githubUser }) {
           const glow = Math.max(0.15, 1 - since / 2.5) * Math.max(0.2, 1 - age / 60);
           ctx.fillStyle = FG + glow + ")"; ctx.beginPath(); ctx.arc(px, py, 2.5 + glow * 2, 0, Math.PI * 2); ctx.fill();
         });
-        val("radar").textContent = clicks.length ? `${clicks.length} clicks` : "scanning";
+        val("radar").textContent = clicks.length ? `${clicks.length} ${L("clicks", "tıklama")}` : L("scanning", "tarıyor");
       }
 
       /* ses spektrumu */
@@ -196,7 +202,7 @@ export function initSensors({ getSpectrum, githubUser }) {
         ctx.font = `500 ${Math.round(R * 0.36)}px 'Geist Mono'`;
         ctx.fillText(now.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }), cx, cy - 4);
         ctx.font = "10px 'Geist Mono'"; ctx.fillStyle = FG + "0.5)";
-        ctx.fillText("local time", cx, cy + R * 0.3);
+        ctx.fillText(L("local time", "yerel saat"), cx, cy + R * 0.3);
         const mm = String(Math.floor(sec / 60)).padStart(2, "0"), ss = String(Math.floor(sec % 60)).padStart(2, "0");
         val("clock").textContent = `${mm}:${ss}`;
       }
