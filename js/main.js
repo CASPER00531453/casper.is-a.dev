@@ -104,6 +104,8 @@ const readTarget = () => {
     if (offs[i] <= 0 && offs[i + 1] > 0) { a = i; b = i + 1; s = THREE.MathUtils.smoothstep(-offs[i] / (offs[i + 1] - offs[i]), 0.12, 0.88); break; }
   }
   if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) { a = b = keyed.length - 1; }
+  // koridorda toz gizli kalır; final ancak koridorun son ekranında devreye girer
+  if (keyed[a].dataset.key === "tunnel" && b !== a) s = THREE.MathUtils.smoothstep(1 - offs[b] / innerHeight, 0, 1);
   const A = KEYS[keyed[a].dataset.key], B = KEYS[keyed[b].dataset.key];
   for (const k in target) target[k] = A[k] + (B[k] - A[k]) * s;
 };
@@ -144,18 +146,15 @@ gsap.ticker.add(() => {
 
   if (renderer) {
     readTarget();
+    smoke.setCorridor(corridor, cf);
     smoke.update(t, dt, target, input);
     if (seen.ascii) ascii.render(t, input.mx, input.my);
     if (corridor && cf > 0.01) {
       const room = corridor.update(tp, cf, t, input.mx, input.my);
       depthEl.textContent = String(room).padStart(2, "0");
     }
-    if (corridor && cf > 0.01 && !smoke.active()) corridor.render(true);
-    else {
-      if (smoke.active()) smoke.render();
-      else { renderer.setRenderTarget(null); renderer.clear(); }
-      if (corridor && cf > 0.01) corridor.render(false);
-    }
+    if (smoke.active()) smoke.render();
+    else { renderer.setRenderTarget(null); renderer.clear(); }
     lab.render(t, dt);
   }
   sensors.update(t, dt, velPx);
@@ -326,7 +325,7 @@ boot.to(counter, {
 });
 await Promise.all([document.fonts.ready, new Promise((r) => boot.eventCallback("onComplete", r))]);
 // koridor ekranlarındaki yazılar fontla çizildiği için fontlar hazır olunca kurulur
-if (renderer) corridor = createCorridor(renderer);
+if (renderer) corridor = createCorridor();
 
 document.body.classList.remove("is-loading");
 lenis.start();

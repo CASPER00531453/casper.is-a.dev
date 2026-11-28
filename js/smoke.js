@@ -173,7 +173,7 @@ export function createSmoke(renderer, { mobile }) {
         }
         vec4 wp = modelMatrix * vec4(p, 1.0);
         vec2 d = wp.xy - uMouse;
-        float push = smoothstep(1.5, 0.0, length(d)) * uMouseStr;
+        float push = (1.0 - smoothstep(0.0, 0.8, length(d))) * uMouseStr * 0.6;
         vec2 n = normalize(d + 0.0001);
         wp.xy += (n * 0.55 + vec2(-n.y, n.x) * 0.45) * push * (0.4 + aRand * 0.6);
         vec4 mv = viewMatrix * wp;
@@ -248,8 +248,13 @@ export function createSmoke(renderer, { mobile }) {
   scene.add(tunnel);
 
   /* ---------- Bloom ---------- */
-  const composer = new EffectComposer(renderer);
-  composer.addPass(new RenderPass(scene, camera));
+  // MSAA: ince koridor çizgileri kırılmasın, parıltı kesik kesik görünmesin
+  const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: mobile ? 0 : 4 }));
+  composer.setPixelRatio(renderer.getPixelRatio());
+  composer.setSize(innerWidth, innerHeight);
+  const smokePass = new RenderPass(scene, camera);
+  composer.addPass(smokePass);
+  let corridorPass = null, corridorAmt = 0;
   const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.42, 0.45, 0.04);
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
@@ -280,7 +285,9 @@ export function createSmoke(renderer, { mobile }) {
       uniforms.uDissolve.value = Math.min(1.3, Math.max(state.d, input.intro) + input.scrollVel * 0.25 + Math.sin(pulse * Math.PI) * 0.9);
       uniforms.uOpacity.value = state.op;
       // tünelde ve dağılmış tozda parıltıyı kıs: hale değil, net çizgi
-      bloom.strength = 0.55 * (1 - state.tun * 0.75) * (1 - Math.min(state.d, 1) * 0.5);
+      const own = 0.55 * (1 - state.tun * 0.75) * (1 - Math.min(state.d, 1) * 0.5);
+      bloom.strength = own + (0.5 - own) * corridorAmt;
+      bloom.threshold = 0.04 + 0.16 * corridorAmt;
       uniforms.uMouse.value.set(input.mx * view.hw, input.my * view.hh);
       uniforms.uMouseStr.value = input.mouseStr;
 
@@ -307,7 +314,19 @@ export function createSmoke(renderer, { mobile }) {
       tunnel.visible = state.tun > 0.005;
       points.visible = state.op > 0.005;
     },
-    active() { return points.visible || tunnel.visible; },
+    active() { return points.visible || tunnel.visible || corridorAmt > 0.01; },
+    // koridor ve toz aynı parıltı hattından geçer: aralarında ışık sıçraması olmaz
+    setCorridor(corridor, amt) {
+      corridorAmt = amt;
+      if (!corridorPass && corridor) {
+        corridorPass = new RenderPass(corridor.scene, corridor.camera);
+        composer.insertPass(corridorPass, 0);
+      }
+      if (!corridorPass) return;
+      corridorPass.enabled = amt > 0.01;
+      smokePass.clear = !corridorPass.enabled;
+      smokePass.clearDepth = corridorPass.enabled;
+    },
     render() { composer.render(); },
     resize() {
       camera.aspect = innerWidth / innerHeight;

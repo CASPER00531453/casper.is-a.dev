@@ -1,8 +1,4 @@
 import * as THREE from "three";
-import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
-import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
-import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
-import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 
 /* Izgara koridor: duvarlarda projelerin CRT ekranları, sonda açılan kapı.
    Eski solucan deliğinin yerine geçer; ilerleme o bölümün scroll'una bağlı. */
@@ -15,7 +11,7 @@ export const PROJECTS = [
   ["Casper Software", "Web and software projects"],
 ];
 
-export function createCorridor(renderer) {
+export function createCorridor() {
   const scene = new THREE.Scene();
   scene.fog = new THREE.Fog(0x000000, 6, 34);
   const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.05, 80);
@@ -108,13 +104,9 @@ export function createCorridor(renderer) {
   glow.position.set(0, H / 2, DOOR_Z - 0.4);
   scene.add(glow);
 
-  const composer = new EffectComposer(renderer);
-  composer.addPass(new RenderPass(scene, camera));
-  composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.5, 0.4, 0.2));
-  composer.addPass(new OutputPass());
-
   const smooth = THREE.MathUtils.smoothstep;
   return {
+    scene, camera,
     // p: bölüm içindeki ilerleme (0-1), f: görünürlük (0-1)
     update(p, f, t, mx, my) {
       fade.value = f;
@@ -131,26 +123,16 @@ export function createCorridor(renderer) {
       const open = smooth(p, 0.72, 0.9);
       left.rotation.y = -open * 1.5;
       right.rotation.y = open * 1.5;
-      // kapı aralanırken ince bir ışık yarığı genişler, sonra karanlığa söner
+      // kapı aralanırken ince bir ışık yarığı genişler ve hafifçe yanık kalır
       glow.scale.x = 0.015 + open * 0.985;
-      glow.material.opacity = Math.sin(open * Math.PI) * 0.55 * f;
+      glow.material.opacity = (Math.sin(open * Math.PI) * 0.22 + open * 0.07) * f;
       lineMat.opacity = 0.32 * f;
       frameMat.opacity = edgeMat.opacity = doorMat.opacity = f;
       return Math.min(PROJECTS.length, 1 + Math.floor(walk * PROJECTS.length));
     },
-    // tek başına çizilirken parıltılı; üstüne bindirilirken düz çizim
-    render(alone) {
-      if (alone) { composer.render(); return; }
-      renderer.autoClear = false;
-      renderer.setRenderTarget(null);
-      renderer.clearDepth(); // dumanın son geçişi derinliğe yazıyor; temizlemezsek koridor görünmez
-      renderer.render(scene, camera);
-      renderer.autoClear = true;
-    },
     resize() {
       camera.aspect = innerWidth / innerHeight;
       camera.updateProjectionMatrix();
-      composer.setSize(innerWidth, innerHeight);
     },
   };
 }
